@@ -57,3 +57,55 @@ References
 - More details of the algorithms used in :ref:`common-simple-object-avoidance` are on the :ref:`developer wiki's object avoidance page <dev:code-overview-object-avoidance>`
 [/site]
 
+
+MAVLink Rangefinder Limitations
+--------------------------------
+
+When using a MAVLink rangefinder, distance measurements are
+transmitted using the ``DISTANCE_SENSOR`` MAVLink message.
+
+The ``current_distance``, ``min_distance`` and ``max_distance``
+fields are unsigned 16-bit integers (uint16_t), expressed
+in centimetres.
+
+This limits the maximum representable distance to 65,535 cm
+(655.35 metres).
+
+For rangefinders with a measurement range greater than
+655.35 metres, the full sensor range cannot be represented
+using these MAVLink fields.
+
+Ensure that distance values are validated before being
+encoded into the MAVLink message to prevent integer overflow
+and incorrect distance readings.
+
+Example
+~~~~~~~
+
+A rangefinder with a measurement range of 2,000 m can
+measure distances up to 200,000 cm. However, the MAVLink
+DISTANCE_SENSOR message cannot represent this value.
+
+If 200,000 is converted directly to an unsigned 16-bit
+integer, the value wraps around and produces an incorrect
+distance.
+
+The sending system should therefore reject or safely handle
+values exceeding 65,535 cm before transmitting them.
+
+When configuring a MAVLink rangefinder:
+
+* Ensure minimum and maximum distance values are valid.
+* Ensure current distance measurements are within the
+  supported range.
+* Ensure measurements are transmitted at regular intervals.
+* Verify that the receiving firmware handles missing or
+  outdated measurements correctly.
+* Test sensor disconnection and loss of measurements
+  before operating the vehicle.
+
+For further information, see the
+`MAVLink DISTANCE_SENSOR message definition
+<https://mavlink.io/en/messages/common.html#DISTANCE_SENSOR>`_.
+
+
